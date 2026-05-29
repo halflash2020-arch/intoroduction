@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自己紹介ルーレット</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kosugi+Maru&display=swap');
+
+        body {
+            font-family: 'Kosugi+Maru', sans-serif;
+            background-color: #f0fdf4;
+            margin: 0;
+            overflow: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+            gap: 12px;
+            width: 95vw;
+            height: 95vh;
+            max-width: 850px;
+            max-height: 850px;
+            margin: auto;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .item {
+            background-color: white;
+            border: 4px solid #e2e8f0;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            /* 長いテキストが入るため、フォントサイズを1.05remに微調整 */
+            font-size: 1.05rem;
+            font-weight: 800;
+            line-height: 1.35;
+            color: #334155;
+            padding: 8px;
+            box-shadow: 0 4px 0 #cbd5e1;
+            transition: all 0.2s ease;
+            word-break: break-all;
+        }
+
+        /* 使用済みのスタイル */
+        .item.used {
+            background-color: #f1f5f9 !important;
+            color: #94a3b8 !important;
+            border-color: #e2e8f0 !important;
+            box-shadow: none !important;
+            opacity: 0.6;
+        }
+
+        .center-box {
+            grid-column: 2 / 4;
+            grid-row: 2 / 4;
+            background-color: #ffeb3b;
+            border: 6px solid #fbc02d;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 2rem;
+            color: #d32f2f;
+            z-index: 10;
+            box-shadow: 0 6px 0 #f9a825;
+        }
+
+        /* 枠線が移動している時のスタイル */
+        .active {
+            border: 8px solid #f44336 !important;
+            transform: scale(1.05);
+            z-index: 5;
+            box-shadow: 0 0 25px rgba(244, 67, 54, 0.4);
+        }
+
+        /* 停止した時のスタイル */
+        .selected {
+            background-color: #fffde7 !important;
+            border: 8px solid #f44336 !important;
+            transform: scale(1.1);
+            color: #b91c1c !important;
+            z-index: 10;
+        }
+
+        /* 配置用 */
+        .pos-0 { grid-column: 1; grid-row: 1; }
+        .pos-1 { grid-column: 2; grid-row: 1; }
+        .pos-2 { grid-column: 3; grid-row: 1; }
+        .pos-3 { grid-column: 4; grid-row: 1; }
+        .pos-4 { grid-column: 4; grid-row: 2; }
+        .pos-5 { grid-column: 4; grid-row: 3; }
+        .pos-6 { grid-column: 4; grid-row: 4; }
+        .pos-7 { grid-column: 3; grid-row: 4; }
+        .pos-8 { grid-column: 2; grid-row: 4; }
+        .pos-9 { grid-column: 1; grid-row: 4; }
+        .pos-10 { grid-column: 1; grid-row: 3; }
+        .pos-11 { grid-column: 1; grid-row: 2; }
+
+        /* スマホ向けに文字サイズとパディングを適切にスケールダウン */
+        @media (max-width: 600px) {
+            .item { font-size: 0.72rem; border-radius: 12px; padding: 4px; border-width: 3px; }
+            .center-box { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body onclick="toggleRoulette()">
+
+    <div class="grid-container" id="grid">
+        <div id="box-0" class="item pos-0">いままでで、<br>一番こわかったこと</div>
+        <div id="box-1" class="item pos-1">自分の好きなところを<br>ひとつ言って</div>
+        <div id="box-2" class="item pos-2">こんな一日が<br>あったらいいのになぁ</div>
+        <div id="box-3" class="item pos-3">一日だけ<br>魔法使いになれるとしたら</div>
+        <div id="box-4" class="item pos-4">休みの日、<br>何をしている？</div>
+        <div id="box-5" class="item pos-5">お店が<br>出せるとしたら？</div>
+        <div id="box-6" class="item pos-6">カレーライスとラーメン<br>どっちが好き？</div>
+        <div id="box-7" class="item pos-7">いままでで、<br>一番うれしかったこと</div>
+        <div id="box-8" class="item pos-8">いまいちばん<br>ほしい物</div>
+        <div id="box-9" class="item pos-9">どこでもドアがあったら<br>どこに行く？</div>
+        <div id="box-10" class="item pos-10">家でどんな<br>お手伝いをする？</div>
+        <div id="box-11" class="item pos-11">友達に自慢できる<br>ものは何？</div>
+
+        <div class="center-box" id="centerBox">
+            <span id="text1">なにに</span>
+            <span id="text2">なるかな？</span>
+            <div class="text-xs mt-2 font-normal text-gray-700" id="hint">クリックしてね！</div>
+        </div>
+    </div>
+
+    <script>
+        let isSpinning = false;
+        let currentIndex = 0;
+        let timerId = null;
+        let speed = 100;
+        let usedIndices = new Set(); // 使用済みのインデックスを保存
+        
+        let audioCtx = null;
+        let melodyNoteIndex = 0;
+        const melodyScale = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50];
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playMelodyNote() {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(melodyScale[melodyNoteIndex % melodyScale.length], audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+            melodyNoteIndex++;
+        }
+
+        function playPingPongSound() {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            const playNote = (freq, time, duration) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, time);
+                gain.gain.setValueAtTime(0.2, time);
+                gain.gain.exponentialRampToValueAtTime(0.01, time + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(time);
+                osc.stop(time + duration);
+            };
+            playNote(880, now, 0.5); // ピン
+            playNote(698.46, now + 0.2, 0.5); // ポン
+        }
+
+        function moveFrame() {
+            document.getElementById(`box-${currentIndex}`).classList.remove('active');
+            currentIndex = (currentIndex + 1) % 12;
+            document.getElementById(`box-${currentIndex}`).classList.add('active');
+            playMelodyNote();
+        }
+
+        function toggleRoulette() {
+            initAudio();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            if (isSpinning) {
+                stopRoulette();
+            } else {
+                if (usedIndices.size >= 12) return; // 全部終了していたら何もしない
+                startRoulette();
+            }
+        }
+
+        function startRoulette() {
+            isSpinning = true;
+            melodyNoteIndex = 0;
+            
+            // 現在の「selected」表示だけクリア（usedは残す）
+            const allItems = document.querySelectorAll('.item');
+            allItems.forEach(item => item.classList.remove('selected'));
+            
+            if (timerId) clearInterval(timerId);
+            timerId = setInterval(moveFrame, speed);
+            document.getElementById('hint').style.visibility = 'hidden';
+        }
+
+        function stopRoulette() {
+            clearInterval(timerId);
+            isSpinning = false;
+
+            // もし止まった場所が既に使用済みなら、次の一番近い未使用の場所まで進める
+            let finalIndex = currentIndex;
+            let checkCount = 0;
+            while (usedIndices.has(finalIndex) && checkCount < 12) {
+                document.getElementById(`box-${finalIndex}`).classList.remove('active');
+                finalIndex = (finalIndex + 1) % 12;
+                checkCount++;
+            }
+            
+            currentIndex = finalIndex;
+            const selectedBox = document.getElementById(`box-${currentIndex}`);
+            
+            // 前のactiveを消して、確定した場所にactiveとselectedをつける
+            document.querySelectorAll('.item').forEach(el => el.classList.remove('active'));
+            selectedBox.classList.add('active', 'selected');
+            
+            // 使用済みに登録
+            usedIndices.add(currentIndex);
+            setTimeout(() => {
+                selectedBox.classList.add('used');
+            }, 1000);
+
+            playPingPongSound();
+            confettiEffect();
+            
+            document.getElementById('hint').style.visibility = 'visible';
+
+            // 全て使い切ったかチェック
+            if (usedIndices.size >= 12) {
+                setTimeout(() => {
+                    document.getElementById('text1').innerText = "全部";
+                    document.getElementById('text2').innerText = "終了！";
+                    document.getElementById('hint').innerText = "お疲れ様でした！";
+                }, 1500);
+            }
+        }
+
+        function confettiEffect() {
+            const colors = ['#ffebee', '#e3f2fd', '#f1f8e9', '#fff3e0'];
+            let count = 0;
+            const flash = setInterval(() => {
+                document.body.style.backgroundColor = colors[count % colors.length];
+                count++;
+                if (count > 6) {
+                    clearInterval(flash);
+                    document.body.style.backgroundColor = '#f0fdf4';
+                }
+            }, 100);
+        }
+
+        window.onload = () => {
+            document.getElementById(`box-0`).classList.add('active');
+        };
+    </script>
+</body>
+</html>
